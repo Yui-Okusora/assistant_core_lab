@@ -1,4 +1,4 @@
-# Study Assistant (Lab 8 reference)
+# Study Assistant (Lab 9 reference)
 
 ## Setup
 ```
@@ -53,6 +53,14 @@ The UI talks to the backend only through HTTP (`ui/api_client.py`). Set `ASSISTA
 python redteam/run_redteam.py            # writes redteam/report.md
 pytest -q tests/test_security.py         # regression suite for security failures
 ```
+
+## Containers & CI (Lab 9)
+```
+docker compose up --build        # API :8000 + UI :8501, database on a volume
+python scripts/check_lab9.py     # self-check of Dockerfile, compose and CI files
+```
+CI: `.github/workflows/ci.yml` runs lint, tests, red-team and evaluation on every PR, then builds the images.
+Operations: see `docs/runbook.md`.
 
 ## Tests
 ```
