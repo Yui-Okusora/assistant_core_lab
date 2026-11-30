@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Lint
+        run: ruff check .
+      # TODO C4: add a step named "Unit and integration tests" that runs:  pytest -q
+      - name: Red-team suite
+        run: python redteam/run_redteam.py
+      - name: Evaluation (offline stub model)
+        run: python eval/compare_paths.py
+
+  docker:
+    needs: test                      # only build images if the tests passed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t study-assistant-api:${{ github.sha }} .
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t study-assistant-ui:${{ github.sha }} .
+      - name: Smoke test the API container
+        run: |
+          docker run -d --name api -p 8000:8000 study-assistant-api:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fs -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -d '{"message":"hi"}'

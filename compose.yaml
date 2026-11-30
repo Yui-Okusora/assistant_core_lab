@@ -1,0 +1,33 @@
+# Run the whole assistant locally:   docker compose up --build
+# UI:  http://localhost:8501      API docs:  http://localhost:8000/docs
+services:
+  api:
+    build: .
+    image: study-assistant-api:0.9
+    env_file: .env                      # secrets stay on your machine, never in the image
+    environment:
+      DATABASE_URL: sqlite:////data/assistant.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - assistant-data:/data            # the database survives container restarts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # TODO C3: add the "ui" service:
+  #   build from this folder with dockerfile Dockerfile.ui
+  #   environment ASSISTANT_API_URL: http://api:8000      (the service name, not localhost!)
+  #   ports "8501:8501"
+  #   depends_on api with condition: service_healthy
+
+  # Optional: a local LLM. Then set LLM_PROVIDER=ollama and LLM_BASE_URL=http://ollama:11434 in .env
+  # ollama:
+  #   image: ollama/ollama
+  #   volumes: [ "ollama-models:/root/.ollama" ]
+
+volumes:
+  assistant-data:
+  # ollama-models:
