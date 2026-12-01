@@ -8,6 +8,19 @@ from assistant_core.errors import InvalidRequest
 
 
 def parse_credits(text: str) -> tuple[int, int]:
+    word_numbers = {
+        "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
+        "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10,
+    }
+
+    for word, number in word_numbers.items():
+        text = re.sub(
+            rf"\b{word}\s+retakes?\b",
+            f"{number} retakes",
+            text,
+            flags=re.IGNORECASE,
+        )
     """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
     retake = re.search(r"(\d+)\s*retake", text)
     numbers = [int(n) for n in re.findall(r"\d+", text)]
