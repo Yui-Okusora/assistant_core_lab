@@ -17,11 +17,20 @@ services:
       timeout: 3s
       retries: 5
 
-  # TODO C3: add the "ui" service:
-  #   build from this folder with dockerfile Dockerfile.ui
-  #   environment ASSISTANT_API_URL: http://api:8000      (the service name, not localhost!)
-  #   ports "8501:8501"
-  #   depends_on api with condition: service_healthy
+    
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    environment:
+      ASSISTANT_API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+  
 
   # Optional: a local LLM. Then set LLM_PROVIDER=ollama and LLM_BASE_URL=http://ollama:11434 in .env
   # ollama:
