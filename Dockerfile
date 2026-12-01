@@ -11,6 +11,8 @@ WORKDIR /app
 # 1) dependencies first: this layer is cached until requirements.txt changes
 # TODO C1 (2 lines): copy requirements.txt and install it with pip --no-cache-dir
 #   (keep this BEFORE copying the code, so Docker can reuse this layer)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # 2) then our code and data (changes often)
 COPY pyproject.toml ./
