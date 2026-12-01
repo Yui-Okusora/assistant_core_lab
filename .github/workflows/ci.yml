@@ -20,7 +20,8 @@ jobs:
           pip install -e .
       - name: Lint
         run: ruff check .
-      # TODO C4: add a step named "Unit and integration tests" that runs:  pytest -q
+      - name: Unit and integration tests
+        run: pytest -q
       - name: Red-team suite
         run: python redteam/run_redteam.py
       - name: Evaluation (offline stub model)
